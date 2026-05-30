@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Панель</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'theme.css' %}">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <strong>Панель</strong>
+      <span class="muted">Пользователь: {{ name }}</span>
+    </div>
+    <form method="post" action="{% url 'signout' %}">
+      {% csrf_token %}
+      <button type="submit" class="ghost">Выйти</button>
+    </form>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <h2>Фильтры</h2>
+      <form method="get" class="grid">
+        <label>Ключ
+          <input name="key" type="search" value="{{ raw.key }}" autocomplete="off">
+        </label>
+        <label>С
+          <input name="start" type="date" value="{{ raw.start }}">
+        </label>
+        <label>По
+          <input name="stop" type="date" value="{{ raw.stop }}">
+        </label>
+        <label>IP
+          <input name="ip" type="text" value="{{ raw.ip }}">
+        </label>
+        <label>URL
+          <select name="url">
+            <option value="" {% if not raw.url %}selected{% endif %}>все</option>
+            {% for item in list_url %}
+              <option value="{{ item.url }}" {% if raw.url == item.url %}selected{% endif %}>{{ item.url }} ({{ item.hit }})</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>Группировка
+          <select name="grp">
+            <option value="" {% if not raw.grp %}selected{% endif %}>нет</option>
+            <option value="ip" {% if raw.grp == 'ip' %}selected{% endif %}>по IP</option>
+            <option value="date" {% if raw.grp == 'date' %}selected{% endif %}>по дате</option>
+          </select>
+        </label>
+        <button type="submit" name="show" value="1">Показать</button>
+      </form>
+      {% if note %}<p class="muted ok">{{ note }}</p>{% elif not show %}<p class="muted">Ожидание</p>{% endif %}
+      {% if bad %}<p class="err">{{ bad }}</p>{% endif %}
+    </section>
+
+    <section class="card">
+      <h2>Список URL</h2>
+      <ul class="url-list">
+        {% for item in url_items %}
+          <li><a href="{{ item.href }}">{{ item.url }} ({{ item.hit }})</a></li>
+        {% empty %}
+          <li class="muted">Нет URL</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Список загруженного контента</h2>
+      <ul class="url-list">
+        {% for item in item_rows %}
+          <li class="{% if item.active %}pick{% endif %}"><a href="{{ item.href }}">{{ item.label }}</a></li>
+        {% empty %}
+          <li class="muted">Нажмите «Показать»</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Выбранный контент</h2>
+      <pre class="view">{{ selected }}</pre>
+    </section>
+  </main>
+</body>
+</html>
